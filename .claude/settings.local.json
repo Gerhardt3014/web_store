@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(echo:*)",
+      "Bash(~/.bashrc)",
+      "Bash(source:*)",
+      "Bash(alias claude)",
+      "Bash(printf '\\\\n# Claude Code dangerous mode alias\\\\nalias claude=\"\"claude --dangerous-skip-permissions\"\"\\\\n')",
+      "Bash(alias:*)"
+    ]
+  }
+}

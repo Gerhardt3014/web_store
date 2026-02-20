@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;500;600;700&family=Varela+Round&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-body text-primary-dark bg-surface;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-accent text-primary-dark px-6 py-3 rounded-xl font-semibold
+           transition-all duration-200 hover:bg-accent-dark hover:shadow-lg
+           cursor-pointer focus:ring-2 focus:ring-accent focus:ring-offset-2;
+  }
+  .btn-secondary {
+    @apply bg-primary text-white px-6 py-3 rounded-xl font-semibold
+           transition-all duration-200 hover:bg-primary-dark hover:shadow-lg
+           cursor-pointer focus:ring-2 focus:ring-primary focus:ring-offset-2;
+  }
+  .card {
+    @apply bg-white rounded-2xl shadow-sm hover:shadow-xl
+           transition-all duration-300 cursor-pointer overflow-hidden;
+  }
+}

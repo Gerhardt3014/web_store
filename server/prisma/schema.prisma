@@ -1,0 +1,173 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// 用户表
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  phone     String?  @unique
+  password  String
+  nickname  String?
+  avatar    String?
+  role      Role     @default(CUSTOMER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders    Order[]
+  cartItems CartItem[]
+  addresses Address[]
+
+  @@map("users")
+}
+
+enum Role {
+  CUSTOMER
+  MERCHANT
+  ADMIN
+}
+
+// 收货地址
+model Address {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  name        String
+  phone       String
+  province    String
+  city        String
+  district    String
+  detail      String
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@map("addresses")
+}
+
+// 商品分类
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String
+  parentId  Int?
+  icon      String?
+  sort      Int      @default(0)
+  createdAt DateTime @default(now())
+
+  products  Product[]
+  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children  Category[] @relation("CategoryTree")
+
+  @@map("categories")
+}
+
+// 商品表
+model Product {
+  id          Int      @id @default(autoincrement())
+  categoryId  Int
+  name        String
+  nameEn      String?  @db.VarChar(500)  // 英文名称
+  nameJa      String?  @db.VarChar(500)  // 日语名称
+  desc        String?  @db.Text
+  descEn      String?  @db.Text  // 英文描述
+  descJa      String?  @db.Text  // 日语描述
+  content     String?  @db.Text  // 详情
+  contentEn   String?  @db.Text  // 英文详情
+  contentJa   String?  @db.Text  // 日语详情
+  video       String?  // 视频URL
+  price       Decimal  @db.Decimal(10, 2)
+  originalPrice Decimal? @db.Decimal(10, 2)
+  stock       Int      @default(0)
+  sales       Int      @default(0)
+  mainImage   String
+  images      String?  @db.Text // JSON array
+  status      Int      @default(1) // 1:上架 0:下架
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category    Category    @relation(fields: [categoryId], references: [id])
+  cartItems   CartItem[]
+  orderItems  OrderItem[]
+
+  @@map("products")
+}
+
+// 购物车
+model CartItem {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  productId Int
+  quantity  Int      @default(1)
+  selected  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+  product   Product  @relation(fields: [productId], references: [id])
+
+  @@unique([userId, productId])
+  @@map("cart_items")
+}
+
+// 订单
+model Order {
+  id            Int      @id @default(autoincrement())
+  orderNo       String   @unique
+  userId        Int
+  status        OrderStatus @default(PENDING)
+  totalAmount   Decimal  @db.Decimal(10, 2)
+  payAmount     Decimal  @db.Decimal(10, 2)
+  freightAmount Decimal  @default(0) @db.Decimal(10, 2)
+  discountAmount Decimal @default(0) @db.Decimal(10, 2)
+
+  // 收货信息
+  receiverName  String
+  receiverPhone String
+  receiverAddress String
+
+  // 物流信息
+  trackingCompany String? // 快递公司
+  trackingNumber  String? // 快递单号
+
+  paidAt        DateTime?
+  shippedAt     DateTime?
+  receivedAt    DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user          User         @relation(fields: [userId], references: [id])
+  items         OrderItem[]
+
+  @@map("orders")
+}
+
+enum OrderStatus {
+  PENDING    // 待付款
+  PAID       // 已付款
+  SHIPPED    // 已发货
+  RECEIVED   // 已收货
+  CANCELLED  // 已取消
+}
+
+// 订单商品
+model OrderItem {
+  id          Int      @id @default(autoincrement())
+  orderId     Int
+  productId   Int
+  productName String
+  productImage String
+  price       Decimal  @db.Decimal(10, 2)
+  quantity    Int
+
+  order       Order    @relation(fields: [orderId], references: [id])
+  product     Product  @relation(fields: [productId], references: [id])
+
+  @@map("order_items")
+}
